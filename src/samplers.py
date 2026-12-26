@@ -17,7 +17,11 @@ def chord_limits(slack: np.ndarray, rate: np.ndarray) -> tuple[float, float]:
     slack = b - A x (room now) and rate = A d (how fast we approach the wall).
     Returns (t_min, t_max) with t_min <= 0 <= t_max.
     """
-    raise NotImplementedError("Your turn: write chord_limits.")
+    ahead = rate > 0
+    behind = rate < 0
+    t_max = np.min(slack[ahead] / rate[ahead])
+    t_min = np.max(slack[behind] / rate[behind])
+    return float(t_min), float(t_max)
 
 
 def random_direction(rng: np.random.Generator, dim: int) -> np.ndarray:
