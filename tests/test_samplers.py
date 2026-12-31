@@ -12,6 +12,7 @@ import pytest
 from scipy.stats import ks_2samp
 
 from experiments.mixing import far_start
+from src.cpp_samplers import cpp_coordinate_hit_and_run, cpp_hit_and_run
 from src.diagnostics import ess, r_hat
 from src.polytope import Group, build_polytope
 from src.samplers import chord_limits, coordinate_hit_and_run, hit_and_run
@@ -21,7 +22,7 @@ MAX_Z = 4.0
 MIN_P = 0.001
 MAX_R_HAT = 1.01
 MIN_ESS = 1000
-SAMPLERS = [hit_and_run, coordinate_hit_and_run]
+SAMPLERS = [hit_and_run, coordinate_hit_and_run, cpp_hit_and_run, cpp_coordinate_hit_and_run]
 CASES = [
     (3, 0.5, []),
     (4, 0.4, []),
@@ -119,16 +120,27 @@ def add_group_totals(w: np.ndarray) -> np.ndarray:
     return np.concatenate([w, np.stack(totals, axis=-1)], axis=-1)
 
 
-@pytest.mark.parametrize("sampler", SAMPLERS)
-def test_eleven_funds_match_rejection_sampling(sampler: Callable) -> None:
+# C++ is fast, so it gets 20 times more samples and a stricter comparison.
+@pytest.mark.parametrize(
+    ("sampler", "samples", "draws"),
+    [
+        (hit_and_run, 5000, 400_000),
+        (coordinate_hit_and_run, 5000, 400_000),
+        (cpp_hit_and_run, 100_000, 4_000_000),
+        (cpp_coordinate_hit_and_run, 100_000, 4_000_000),
+    ],
+)
+def test_eleven_funds_match_rejection_sampling(
+    sampler: Callable, samples: int, draws: int
+) -> None:
     poly = build_polytope(11, 0.25, FUND_GROUPS)
     runs = [
-        sampler(poly, 5000, burn_in=5000, thin=20, seed=10 + i, start=far_start(poly, i))
+        sampler(poly, samples, burn_in=5000, thin=20, seed=10 + i, start=far_start(poly, i))
         for i in range(4)
     ]
     chains = add_group_totals(np.stack(runs))  # chain, sample, column
     ours = chains.reshape(-1, chains.shape[-1])
-    truth = add_group_totals(rejection_sample(11, 0.25, FUND_GROUPS, 400_000, seed=20))
+    truth = add_group_totals(rejection_sample(11, 0.25, FUND_GROUPS, draws, seed=20))
 
     mean, error = mean_and_error(ours)
     true_mean, true_error = mean_and_error(truth)
