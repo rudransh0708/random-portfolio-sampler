@@ -12,6 +12,7 @@ import pytest
 from scipy.stats import ks_2samp
 
 from experiments.mixing import far_start
+from src.cpp_samplers import cpp_coordinate_hit_and_run, cpp_hit_and_run
 from src.diagnostics import ess, r_hat
 from src.polytope import Group, build_polytope
 from src.samplers import chord_limits, coordinate_hit_and_run, hit_and_run
@@ -21,7 +22,7 @@ MAX_Z = 4.0
 MIN_P = 0.001
 MAX_R_HAT = 1.01
 MIN_ESS = 1000
-SAMPLERS = [hit_and_run, coordinate_hit_and_run]
+SAMPLERS = [hit_and_run, coordinate_hit_and_run, cpp_hit_and_run, cpp_coordinate_hit_and_run]
 CASES = [
     (3, 0.5, []),
     (4, 0.4, []),
