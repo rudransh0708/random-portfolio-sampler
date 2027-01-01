@@ -191,4 +191,8 @@ python3 -m experiments.compare_volesti
 
 ## What I learned
 
-TODO: Rudransh to write this
+- **Good mixing does not mean correct samples.** volesti's billiard walk mixed well and no point fell outside the polytope, but on the 11-fund shape its mean squares were about 0.23% too small and it put about 9% too few points near the walls. Diagnostics and rule checks did not show this. Comparing with known answers did. Before reporting it, I had to rule out a mistake in this project's own code.
+- **Random portfolios are a fair baseline.** The S&P 500 does not follow the 25% and 50% limits used here. Uniform samples from the same polytope use the same funds and the same rules, so the comparison shows what the optimizing itself added.
+- **An optimal answer can still be a poor forecast.** XLC and XLY were two of the four calmest funds from 2019 to 2021, so minimum variance put 44% in them. In 2022 they were two of the four wildest, and each lost more than 35%. The solver was right about the past, but the past was a poor guide.
+- **Low risk is only half of the Sharpe ratio.** In 2024, minimum variance was calmer than 99.9% of the random portfolios, but it returned 11.6% while equal weight returned 16.6%. Its Sharpe ratio was 0.72, against 1.12.
+- **Fix the rules before seeing the results.** Otherwise I could have kept changing the groups or caps until something looked good, perhaps without noticing.
