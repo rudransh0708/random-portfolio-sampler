@@ -1,6 +1,7 @@
 # Friction log
 
-Real problems we hit in other people's tools. Nothing here has been posted.
+Real problems we hit in other people's tools. Entry 1 is reported as volesti issue #577
+(not confirmed). The others have not been posted.
 
 Setup for every entry: volesti commit 4694317 (25 December 2026), Eigen 3.4.0,
 Boost 1.84.0, Spectra 1.1.0, Apple clang 21.0.0, macOS 26.5.1, Apple M5.
